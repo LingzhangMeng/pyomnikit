@@ -1,7 +1,8 @@
 # pyomnikit
 
 **Algorithm-first toolkit for kidney-disease multi-omics** — depth-robust gene-program scoring,
-cross-species conservation, spatial-niche statistics, and cross-omics integration.
+cross-species conservation, spatial-niche statistics, cross-omics integration, topological
+conservation and conformal prediction.
 
 ![CI](https://github.com/LingzhangMeng/pyomnikit/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
@@ -140,14 +141,14 @@ Verify the install:
 
 ```bash
 python -c "import omnikit; print(omnikit.__version__)"   # -> 0.1.0
-python tests/smoke.py                                     # 26 checks, all pass
+python tests/smoke.py                                     # 34 checks, all pass
 ```
 
 ---
 
 ## Tutorials
 
-Five self-contained tutorials (synthetic data, no external files) — each prints results, writes a
+Seven self-contained tutorials (synthetic data, no external files) — each prints results, writes a
 table and a figure. Run them from the repo root:
 
 ```bash
@@ -156,6 +157,8 @@ python examples/tutorial_2_conservation.py
 python examples/tutorial_3_qc_doublets.py
 python examples/tutorial_4_spatial.py
 python examples/tutorial_5_integration.py
+python examples/tutorial_6_topo.py
+python examples/tutorial_7_conformal.py
 ```
 
 Their outputs land in `docs/figures/` (PNG + PDF) and `docs/tutorial_outputs/` (CSV).
@@ -238,6 +241,38 @@ mf = ok.mofa_lite([v1, v2, v3], k=2)
 Output: **RV 0.77 / 0.29 / 0.29**, **CCA r = 0.76**, MOFA **variance explained 0.77 / 0.79 / 0.73**
 (`docs/tutorial_outputs/tutorial_5_*.csv`).
 
+### Tutorial 6 — topological conservation (`tutorial_6_topo.py`)
+
+0-dimensional persistent homology of two point clouds (a shared latent manifold) and the
+bottleneck distance between their H0 diagrams, with a null of unrelated clouds.
+
+```python
+dA, dB = ok.h0_diagram(A), ok.h0_diagram(B)      # H0 bars = single-linkage MST deaths
+print(ok.bottleneck_h0(dA, dB))                   # diagram distance
+print(ok.persistent_entropy(dA))                  # scalar summary
+```
+
+![Tutorial 6](docs/figures/tutorial_6.png)
+
+Output: H0 bars 199/199, **bottleneck(A,B) = 0.148** vs unrelated-cloud null mean **0.303**
+(`docs/tutorial_outputs/tutorial_6_topo.csv`).
+
+### Tutorial 7 — conformal prediction (`tutorial_7_conformal.py`)
+
+Split and Mondrian conformal prediction sets from any classifier's probabilities, showing
+finite-sample coverage at the 90 % target.
+
+```python
+q = ok.conformal_quantile(ok.nonconformity(pcal, ycal), 0.10)
+sets = ok.prediction_sets(ptest, q)
+print(ok.coverage(sets, ytest), ok.avg_set_size(sets))
+```
+
+![Tutorial 7](docs/figures/tutorial_7.png)
+
+Output: split / Mondrian **coverage 0.898 / 0.899** at a 0.90 target, set size ≈ 0.9
+(`docs/tutorial_outputs/tutorial_7_coverage.csv`).
+
 ### Real-data example (`examples/reproduce_paper1.py`)
 
 On real lupus-nephritis data (needs the Paper_1 tables) it reproduces a published **760-gene
@@ -256,11 +291,14 @@ cross-species conserved program with Jaccard = 1.0** and removes the depth confo
 | `omnikit.qc` | `qc_metrics`, `mad_outlier`, `gmm2`, `doublet_scrublet`, `mixing` |
 | `omnikit.spatial` | `knn_graph`, `moran`, `geary`, `lisa`, `nhood_enrichment`, `ripley`, `spatial_lr` |
 | `omnikit.integrate` | `joint_nmf`, `cca`, `rv`, `procrustes`, `mofa_lite`, `program_gwas` |
+| `omnikit.topo` | `h0_diagram`, `persistent_entropy`, `bottleneck_h0`, `persistence_summary` |
+| `omnikit.conformal` | `nonconformity`, `conformal_quantile`, `mondrian_quantiles`, `prediction_sets`, `coverage`, `avg_set_size` |
 
 ## Validation
 
-- `tests/smoke.py` — **26 checks** (UCell bounds, DeLong CI, Stouffer, depth control, Scrublet range,
-  LISI bounds, Moran/Geary signs, NMF/CCA/RV/Procrustes/MOFA shapes, program-GWAS).
+- `tests/smoke.py` — **34 checks** (UCell bounds, DeLong CI, Stouffer, depth control, Scrublet range,
+  LISI bounds, Moran/Geary signs, NMF/CCA/RV/Procrustes/MOFA shapes, program-GWAS, H0 diagram +
+  bottleneck, split/Mondrian conformal coverage).
 - Reproduces a published 760-gene conserved program (**Jaccard = 1.0** via `examples/reproduce_paper1.py`).
 - Deterministic: every randomised estimator takes `seed=`.
 
