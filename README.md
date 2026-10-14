@@ -278,3 +278,11 @@ Carmona 2021; Scrublet — Wolock 2019; DeLong 1988; Moran 1950; Lee & Seung 200
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+---
+
+## Changelog
+
+- **v0.2.0 (2026-10-14)** — added `topo` (0-dim persistent homology via MST + bottleneck distance,
+  dependency-free) and `conformal` (split & Mondrian conformal prediction primitives). 34 smoke checks.
+- v0.1.0 — initial release (program scoring, conservation, QC, spatial, integration).

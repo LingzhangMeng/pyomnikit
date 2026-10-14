@@ -79,5 +79,30 @@ mf = ok.mofa_lite([v1, v2], k=2, n_iter=60)
 check("MOFA shapes", mf["factors"].shape == (n, 2) and len(mf["var_explained"]) == 2)
 check("program-GWAS z>0", ok.program_gwas(rng.normal(1, 1, 50), rng.normal(0, 1, 200))["z"] > 0)
 
+# ---- v0.2: topo (H0) ----
+P1 = rng.normal(0, 1, (40, 3))
+P2 = P1 + rng.normal(0, 0.01, P1.shape)          # near-identical cloud
+d1, d2 = ok.h0_diagram(P1), ok.h0_diagram(P2)
+check("H0 bars == n-1", len(d1) == 39 and len(d2) == 39)
+check("H0 deaths positive", (d1 > 0).all())
+check("bottleneck self==0", ok.bottleneck_h0(d1, d1) == 0.0)
+check("bottleneck near-identical small", ok.bottleneck_h0(d1, d2) < 0.1)
+check("persistent entropy >=0", ok.persistent_entropy(d1) > 0)
+
+# ---- v0.2: conformal ----
+ncal, ntest, K = 400, 400, 3
+ycal = rng.integers(0, K, ncal)
+pcal = rng.dirichlet(np.ones(K), ncal)
+pcal[np.arange(ncal), ycal] += 0.6; pcal /= pcal.sum(1, keepdims=True)
+ytest = rng.integers(0, K, ntest)
+ptest = rng.dirichlet(np.ones(K), ntest)
+ptest[np.arange(ntest), ytest] += 0.6; ptest /= ptest.sum(1, keepdims=True)
+q = ok.conformal_quantile(ok.nonconformity(pcal, ycal), 0.1)
+sets = ok.prediction_sets(ptest, q)
+check("conformal coverage >= 1-alpha", ok.coverage(sets, ytest) >= 0.88)
+qm = ok.mondrian_quantiles(pcal, ycal, 0.1)
+check("mondrian coverage >= 1-alpha", ok.coverage(ok.prediction_sets(ptest, qm), ytest) >= 0.88)
+check("avg set size > 0.5", ok.avg_set_size(sets) > 0.5)
+
 print("\nomnikit (python) smoke test:", "ALL PASS" if not fails else f"{len(fails)} FAIL: {fails}")
 raise SystemExit(1 if fails else 0)
