@@ -16,7 +16,7 @@ from .topo import (h0_diagram, persistent_entropy, bottleneck_h0, persistence_su
 from .conformal import (nonconformity, conformal_quantile, mondrian_quantiles,
                         prediction_sets, coverage, avg_set_size)
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = [
     "stats", "depth", "program", "qc", "spatial", "integrate", "topo", "conformal",
     "auc", "mwu", "delong", "stouffer", "eb_shrink", "fisher", "cohen_d",

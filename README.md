@@ -140,7 +140,7 @@ steps and how to verify with `python -c "import omnikit"`.
 Verify the install:
 
 ```bash
-python -c "import omnikit; print(omnikit.__version__)"   # -> 0.1.0
+python -c "import omnikit; print(omnikit.__version__)"   # -> 0.2.1
 python tests/smoke.py                                     # 34 checks, all pass
 ```
 
@@ -321,6 +321,9 @@ MIT — see [`LICENSE`](LICENSE).
 
 ## Changelog
 
+- **v0.2.1 (2026-10-14)** — tutorials 6 (topology: H0 persistence + bottleneck) and 7 (conformal
+  prediction) with figures/tables; README updated; version strings harmonised (pyproject, `__init__`,
+  `CITATION.cff`).
 - **v0.2.0 (2026-10-14)** — added `topo` (0-dim persistent homology via MST + bottleneck distance,
   dependency-free) and `conformal` (split & Mondrian conformal prediction primitives). 34 smoke checks.
 - v0.1.0 — initial release (program scoring, conservation, QC, spatial, integration).

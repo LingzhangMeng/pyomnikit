@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "pyomnikit: depth-robust program scoring, conservation, spatial-niche and cross-omics integration for kidney-disease transcriptomics"
 type: software
-version: 0.1.0
+version: 0.2.1
 license: MIT
 authors:
   - family-names: Meng

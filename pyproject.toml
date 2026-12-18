@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyomnikit"
-version = "0.2.0"
+version = "0.2.1"
 description = "Algorithm-first toolkit for depth-robust program scoring, cross-species conservation, spatial-niche statistics and cross-omics integration in kidney-disease transcriptomics."
 readme = "README.md"
 requires-python = ">=3.9"
